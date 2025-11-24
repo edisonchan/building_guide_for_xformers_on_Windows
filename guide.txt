@@ -1,0 +1,41 @@
+# -------------------------------
+# 1. 启用 Windows 长路径支持 (管理员 PowerShell)
+# -------------------------------
+reg add HKLM\SYSTEM\CurrentControlSet\Control\FileSystem /v LongPathsEnabled /t REG_DWORD /d 1 /f
+
+# ⚠️ 执行后需要重启电脑
+
+# -------------------------------
+# 2. 配置 Git 支持长路径
+# -------------------------------
+# 管理员 PowerShell
+git config --system core.longpaths true
+
+# 普通 PowerShell (用户环境)
+git config --global core.longpaths true
+
+# -------------------------------
+# 3. 使用更短的临时目录
+# -------------------------------
+mkdir C:\tmp
+$env:TEMP="C:\tmp"
+$env:TMP="C:\tmp"
+
+# -------------------------------
+# 4. 手动克隆源码到短路径目录
+# -------------------------------
+cd C:\src
+git clone --recursive https://github.com/facebookresearch/xformers.git
+cd xformers
+git submodule update --init --recursive
+
+# -------------------------------
+# 5. 设置 CUDA 架构 (RTX 4060 Ti → 8.9)
+# -------------------------------
+$env:TORCH_CUDA_ARCH_LIST="8.9"
+
+# -------------------------------
+# 6. 安装依赖并构建
+# -------------------------------
+pip install ninja
+pip install -v --no-build-isolation .
